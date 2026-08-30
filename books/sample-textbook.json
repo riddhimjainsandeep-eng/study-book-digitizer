@@ -1,0 +1,28 @@
+{
+  "slug": "sample-textbook",
+  "title": "Sample Textbook",
+  "author": "A. N. Author",
+  "brand": "Sample Series &nbsp;\u00b7&nbsp; A. N. Author",
+  "subject": "Sample Subject",
+  "trim_mm": [
+    204.0,
+    277.0
+  ],
+  "margins_mm": {
+    "top": 8.0,
+    "side": 9.0,
+    "footer_band": 16.0
+  },
+  "fonts": {
+    "body": "Carlito",
+    "math": "LM Roman 10",
+    "body_fallback": "DejaVu Sans, sans-serif",
+    "math_fallback": "DejaVu Serif, serif",
+    "install": {
+      "debian": "sudo apt install fonts-crosextra-carlito fonts-lmodern",
+      "macos": "brew install --cask font-carlito font-latin-modern"
+    }
+  },
+  "page_number_example": "2A.7",
+  "notes": "Invented demo profile. Trim, fonts and furniture here are placeholders so the pipeline can be run end to end without anyone's book. Measure your own book before using these numbers."
+}

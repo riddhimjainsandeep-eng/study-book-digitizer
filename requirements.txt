@@ -1,0 +1,12 @@
+# study-book digitiser — python dependencies
+#   pip install -r requirements.txt
+#   python -m playwright install chromium
+#
+# Pillow is here because pypdfium2's .to_pil() needs it, and the visual check
+# CLAUDE.md requires runs through .to_pil(). It was never in the install list,
+# so on a clean machine that check failed on an ImportError and got skipped.
+
+playwright>=1.40
+pypdf>=4.0
+pypdfium2>=4.20
+Pillow>=10.0

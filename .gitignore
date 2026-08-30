@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+
+# render.py's intermediate, before bookmarks and metadata are added
+*.raw.pdf
+
+# preview.py output — regenerate with: python ca-book-digitizer/scripts/preview.py <pdf>
+*-preview/

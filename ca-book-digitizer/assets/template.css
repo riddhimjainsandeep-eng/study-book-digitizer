@@ -1,0 +1,387 @@
+/* ============================================================
+   CA BOOK DIGITIZER — LOCKED STYLE TEMPLATE  v2.0
+   Do not restyle per chapter. Every batch must import this file
+   unchanged so chapter 12 matches chapter 1 pixel for pixel.
+   Add new components at the bottom; never edit existing tokens.
+
+   This file is shared by EVERY book. Nothing book-specific belongs
+   here. Trim size, margins and fonts arrive as custom properties
+   from books/<slug>.css, which is generated from books/<slug>.json.
+   A chapter links that file first, then this one. The fallbacks
+   below are only so the stylesheet renders standalone.
+   ============================================================ */
+
+:root {
+  --ink:   #111111;   /* body text                          */
+  --rule:  #1a1a1a;   /* section bars, hard borders         */
+  --tint:  #f4f4f2;   /* PRINTED content sits on this tint  */
+  --write: #ffffff;   /* PURE WHITE = "you write here"      */
+  --edge:  #c9c9c6;   /* soft border around writing zones   */
+  --soft:  #6f6f6f;   /* dashed borders, secondary text     */
+}
+
+/* Trim comes from the book profile — never a paper standard. A4 is
+   proportionally taller than most Indian exam texts, so defaulting to it
+   silently stretches every page and leaves a dead band at the foot that no
+   amount of spacing work will fix. Measure the book, or ask.
+   books/<slug>.css sets --trim-w/--trim-h and its own @page rule. */
+
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+html, body {
+  margin: 0; padding: 0;
+  font-family: var(--font-body, "DejaVu Sans", sans-serif);
+  color: var(--ink);
+}
+
+/* ---------------- page shell ---------------- */
+/* padding-bottom reserves the footer band, so flex-fill writing zones stop
+   above the rule instead of running under it. */
+.page {
+  width: var(--trim-w, 204mm); height: var(--trim-h, 277mm);
+  padding: var(--pad-top, 8mm) var(--pad-side, 9mm)
+           var(--foot-band, 16mm) var(--pad-side, 9mm);
+  position: relative;
+  display: flex; flex-direction: column;
+  page-break-after: always;
+  background: #fff;
+}
+.page:last-child { page-break-after: auto; }
+.body { flex: 1 1 auto; display: flex; flex-direction: column; }
+
+/* Even vertical colour. Without this, sections stack at the top and leave a
+   dead band at the foot of the page — the single most common presentation
+   fault. Add .spread to .body (and drop the trailing .spacer) so leftover
+   height is shared between sections instead of dumped at the bottom.
+   Use it whenever check_layout reports more than ~25mm of slack. */
+.body.spread { justify-content: space-between; }
+.body.spread > * { flex: 0 0 auto; }
+
+/* A label, its connector and the row of boxes it points at form one diagram.
+   Wrap them in .grp so .spread distributes space BETWEEN diagrams instead of
+   pulling the arrows away from the boxes they belong to. */
+.grp { display: flex; flex-direction: column; }
+/* When grouping leaves a page with a single top-level child, space-between on
+   .body has nothing to distribute. Push the distribution down into the group. */
+.body.spread > .grp.spread { flex: 1 1 auto; justify-content: space-between; }
+.spacer { flex: 1 1 auto; }
+
+.runhead {
+  display: flex; align-items: stretch; justify-content: space-between;
+  margin-bottom: 4mm; flex: 0 0 auto; position: relative;
+  border-bottom: 2.2px solid var(--rule);
+}
+.runhead .tag {                      /* echoes the chapter block's angle */
+  background: var(--rule); color: #fff;
+  font-size: 8.6pt; font-weight: 700; letter-spacing: .4px;
+  padding: 1.4mm 9mm 1.6mm 4mm;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 5mm) 100%, 0 100%);
+}
+.runhead .brand {
+  font-size: 7pt; color: #8a8a86; letter-spacing: 1.4px;
+  text-transform: uppercase; align-self: flex-end; padding-bottom: 1.4mm;
+}
+
+.runfoot {
+  position: absolute; left: var(--pad-side, 9mm); right: var(--pad-side, 9mm);
+  bottom: 5.5mm;
+  display: flex; align-items: center; justify-content: space-between;
+  border-top: 1.6px solid var(--rule); padding-top: 1.6mm;
+}
+.runfoot .subj { font-size: 8.4pt; font-weight: 700; color: #333; letter-spacing: .3px; }
+.runfoot .pno {
+  background: var(--rule); color: #fff; font-size: 8.6pt; font-weight: 700;
+  padding: .9mm 3.4mm; border-radius: 1px;
+}
+
+/* ---------------- chapter banner (first page only) ----------------
+   In the book this is ONE bold black ribbon running the full width, with the
+   title sitting in a white panel cut into it — black above the panel, black
+   down its right side, and the right end of the ribbon tapering off.
+
+   It used to be built as a small black block beside a plain bordered white
+   box, which read as two unrelated objects rather than a ribbon and was the
+   weakest thing on the opening page. The black is the banner; the white panel
+   is a window in it. */
+.chapbanner {
+  position: relative; display: flex; align-items: stretch;
+  background: var(--rule); margin-bottom: 4mm;
+  padding: 2.6mm 9mm 0 0;                    /* black band above and right */
+  clip-path: polygon(0 0, 100% 0, calc(100% - 7mm) 100%, 0 100%);
+}
+.chapbanner .left {
+  flex: 0 0 auto; color: #fff; position: relative;
+  padding: 0 14mm 2.6mm 6mm;
+  display: flex; flex-direction: column; justify-content: flex-end;
+}
+.chapbanner .left .kicker {
+  align-self: flex-start; background: #fff; color: var(--rule);
+  font-size: 7pt; font-weight: 700; letter-spacing: 2.2px;
+  padding: .7mm 3mm; margin-bottom: 1.4mm;
+}
+.chapbanner .left .name { font-size: 30pt; font-weight: 700; line-height: .95; }
+.chapbanner .left::after {          /* the white slash through the block */
+  content: ""; position: absolute; right: 5mm; top: -2.6mm; bottom: 0;
+  width: 2.8mm; background: #fff; transform: skewX(-16deg);
+}
+.chapbanner .right {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 17pt; font-weight: 700; letter-spacing: .6px;
+  text-align: center; padding: 3mm 4mm; background: #fff;
+}
+
+/* ---------------- flow-chart nodes & panels ----------------
+   These books are built on rounded boxes joined by connector lines.
+   Flattening them into plain rows loses the visual grouping that makes
+   a background/map page readable at a glance, so reproduce the shapes. */
+.node {
+  border: 1.4px solid var(--rule); border-radius: 1.6mm;
+  background: var(--tint); text-align: center;
+  font-weight: 700; font-size: 8.8pt; padding: 2mm 1.5mm;
+  display: flex; align-items: center; justify-content: center;
+}
+/* A flex container turns each contiguous run of inline content into its own
+   item, so `<div class="node">Conversion of <b>Log</b> into <b>Indices</b></div>`
+   lays the fragments out side by side and scrambles the label. Node text must
+   therefore be wrapped in a single <span>. */
+.node > span { display: block; width: 100%; }
+.node.solid { background: var(--rule); color: #fff; }
+.node.open  { background: var(--write); }
+
+.tab {
+  display: inline-block; background: var(--rule); color: #fff;
+  border-radius: 2mm; font-weight: 700; font-size: 10pt;
+  padding: 1.5mm 7mm;
+}
+.tab.sm { font-size: 8.8pt; padding: 1.2mm 5mm; }
+
+/* rounded group container with its label tab straddling the top edge */
+.panel {
+  border: 1.6px solid var(--rule); border-radius: 5mm;
+  padding: 6.5mm 4mm 4mm 4mm; margin: 4.5mm 0 3mm 0;
+  position: relative;
+}
+.panel > .tab {
+  position: absolute; top: 0; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+/* connector SVG: viewBox width 718 == 190mm content width at 96dpi,
+   so lines land under evenly-spaced flex children with minimal skew */
+svg.conn { display: block; width: 100%; margin: 0; }
+svg.conn path { fill: none; stroke: var(--rule); stroke-width: 1.6; }
+svg.conn polygon { fill: var(--rule); }
+
+/* ---------------- section bars ---------------- */
+.bar {
+  background: var(--rule); color: #fff; text-align: center;
+  font-size: 9.6pt; font-weight: 700; letter-spacing: .4px;
+  padding: 1.5mm 2mm; margin: 0 0 2.4mm 0;
+}
+.bar.sm   { font-size: 8.6pt; padding: 1.1mm 2mm; }
+.bar.tiny { width: 30mm; margin: 0 auto 2.2mm auto; font-size: 8.4pt; padding: 1mm 2mm; }
+
+/* ---------------- containers ----------------
+   .box / .dash / .dash2 hold PRINTED content -> tinted.
+   Anything the student writes in must be .write (pure white). */
+.box   { border: 1.4px solid var(--rule); background: var(--tint); padding: 3mm; margin-bottom: 3mm; }
+.dash  { border: 1.5px dashed var(--soft); background: var(--tint); padding: 3mm; margin-bottom: 3mm; }
+.dash2 { border: 1.3px dashed var(--soft); background: var(--tint); padding: 2.4mm; }
+.plain { background: none; border: none; padding: 0; }
+
+.note { border: 1.4px solid var(--rule); background: var(--tint); padding: 2.6mm 3.4mm; margin-bottom: 3mm; }
+.note p { margin: 0; font-size: 9.6pt; line-height: 1.45; }
+.note .lead { font-weight: 700; font-style: italic; }
+
+.row { display: flex; gap: 3mm; }
+.row > * { flex: 1; }
+
+.lbl       { font-size: 8.8pt; font-weight: 700; margin-bottom: 1.6mm; }
+.centerlbl { text-align: center; font-size: 9.2pt; font-weight: 700; margin-bottom: 2.2mm; }
+.exlabel {
+  display: inline-block; background: var(--rule); color: #fff;
+  font-size: 7.6pt; font-weight: 700; padding: .6mm 2.2mm;
+  border-radius: 1px; margin-right: 2mm; vertical-align: 1.2mm;
+}
+.extag {
+  display: inline-block; background: var(--rule); color: #fff;
+  font-size: 8pt; font-weight: 700; padding: .8mm 2mm;
+}
+
+/* ---------------- WRITING ZONES ----------------
+   The core convention of this template: pure white means write here.
+   Never put printed text inside .write. Sizes are deliberately
+   generous — print books cram to save paper; an iPad has no such limit. */
+.write {
+  background: var(--write);
+  border: 1.1px solid var(--edge);
+  border-radius: 1.2px;
+  margin-top: 2mm;
+}
+.write.h-xs { height: 14mm; }
+.write.h-sm { height: 20mm; }
+.write.h-md { height: 30mm; }
+.write.h-lg { height: 42mm; }
+.write.h-xl { height: 58mm; }
+.write.fill { flex: 1 1 auto; min-height: 18mm; }
+
+/* inline rule for "= ______" style fill-ins */
+.answerline {
+  display: inline-block; border-bottom: 1.3px solid #999;
+  min-width: 46mm; height: 5.2mm; vertical-align: -1.4mm;
+}
+
+/* ONE ruled line, used by every ruled surface in the book. There were two
+   rulings before this (a 7.2mm #dcdcdc one here and an 8.6mm #d0d2d3 gradient
+   in .ruled) and they did not match each other or the reference sheet. */
+.ws-line { height: 8.82mm; border-bottom: 0.5pt solid #d0d2d3; }
+
+/* ---------------- math ---------------- */
+.eq {
+  font-size: 12pt; font-weight: 400; white-space: nowrap;
+  font-family: var(--font-math, "DejaVu Serif", serif);
+}
+.m  { font-family: var(--font-math, "DejaVu Serif", serif); font-style: italic; }
+.mn { font-family: var(--font-math, "DejaVu Serif", serif); font-style: normal; }
+.eq .op { font-style: normal; padding: 0 1px; }
+sup { font-size: .66em; vertical-align: .52em; line-height: 0; }
+sub { font-size: .66em; vertical-align: -.25em; line-height: 0; }
+
+.frac {
+  display: inline-flex; flex-direction: column; align-items: center;
+  vertical-align: middle; margin: 0 2.2px; position: relative; top: -.32em;
+}
+.frac > .n { border-bottom: 1.2px solid var(--ink); padding: 0 3.5px 1px 3.5px; line-height: 1.15; }
+.frac > .d { padding: 1px 3.5px 0 3.5px; line-height: 1.15; }
+/* nested fractions: reset the optical shift on the inner ones */
+.frac .frac { top: 0; }
+
+/* ---------------- radicals ----------------
+   The radical sign is an SVG that STRETCHES to the height of its own
+   radicand, which is what makes nesting work: the outer sign grows tall
+   enough to cover everything inside it, each inner one is shorter, and the
+   vinculums staircase down exactly as the book prints them.
+
+   It was a `&radic;` text glyph, which is a fixed height whatever it
+   contains. Three nested radicals then rendered as three flat bars stacked
+   two pixels apart — a black smudge, and no amount of spacing fixed it
+   because the radical signs never grew. Do not go back to the glyph.
+
+     <span class="rad"><svg class="surd" viewBox="0 0 16 100"
+       preserveAspectRatio="none"><path d="M0,62 L4,54 L8,95 L16,5"/></svg>
+       <span class="vin m">a</span></span>
+
+   `.idx` is the root index (the n in n-th root) and sits before the sign. */
+.rad { position: relative; display: inline-block; padding-left: .62em;
+       white-space: nowrap; vertical-align: middle; }
+
+/* The sign is taken OUT OF FLOW and stretched to 100% of the radical's
+   height, which the radicand alone then decides. Left in flow it sizes from
+   its own 16:100 viewBox aspect ratio instead — a plain n-th root came out
+   16mm tall and pushed the page over the footer. */
+.rad > .surd { position: absolute; left: 0; top: 0; height: 100%; width: .6em;
+               overflow: visible; }
+.rad > .surd path {
+  fill: none; stroke: var(--ink); stroke-width: 1.1;
+  vector-effect: non-scaling-stroke;      /* even weight at any height */
+  stroke-linejoin: miter; stroke-linecap: butt;
+}
+/* the root index (the n in n-th root), tucked into the crook of the sign */
+.rad > .idx { position: absolute; left: -.02em; top: -.15em; font-size: .6em; }
+
+/* The vinculum. Its height is the radical's height, so nesting one inside
+   another makes the parent taller and its sign grows to match — which is what
+   staircases the bars the way the book prints them. */
+.vin { display: inline-block; border-top: 1.1px solid var(--ink);
+       padding: 3.5px 3px 0 2px; }
+
+/* each nested level a shade smaller, as a textbook sets them */
+.rad .rad { font-size: .92em; }
+
+/* ---------------- block arrows ----------------
+   The book uses two arrow weights and a thin one will not stand in for
+   either: a large hollow chevron between panels, and a solid chevron for
+   steps inside a panel. Reproduce both. */
+.barrow  { flex: 0 0 auto; width: 17mm; height: 13mm; align-self: center; }
+.barrow path { fill: #fff; stroke: var(--rule); stroke-width: 2.2; stroke-linejoin: miter; }
+.barrow.solid path { fill: var(--rule); }
+.barrow.down { display: block; width: 9mm; height: 11mm; margin: 1.2mm auto; }
+.darrow  { display: block; width: 13mm; height: 11mm; margin: 2mm auto; }
+.darrow path { fill: var(--rule); }
+
+/* Ruled writing surface. Sampled from the user's own reference sheet: white
+   ground, #d0d2d3 rule at 0.5pt, 25pt (8.82mm) pitch.
+
+   The ground was cream (#f8f7e9) until he supplied the sheet; it read as
+   yellow next to the white .write blocks and fought the "white means write"
+   convention. A ruled surface is a writing surface, so it is white.
+
+   The lines are real .ws-line elements, NOT a repeating-linear-gradient.
+   Chromium exports a CSS gradient as a PDF tiling pattern drawn into a form
+   scaled 3.125x, which goes soft the moment you zoom in GoodNotes while every
+   other line on the page stays sharp. Real borders export as vector strokes.
+   fix_diagrams.py fills an empty .ruled with enough lines to cover it and
+   overflow:hidden clips the surplus, so the count survives fit_page growing
+   the box. */
+.ruled { background-color: var(--write); overflow: hidden; position: relative; }
+/* The lines are lifted out of flow. In flow they add real height, so a
+   flex-filling ruled box grew to fit its own lines instead of clipping them
+   and three pages overflowed the footer. Out of flow, the surface keeps
+   whatever height the layout gives it and the surplus lines are clipped. */
+.ruled > .rules { position: absolute; top: 0; left: 0; right: 0; }
+
+/* ---------------- flow arrows ----------------
+   The third arrow weight, thinner than either block chevron: a shaft with a
+   solid head, for stepping between cells in a row or down a short chain.
+
+   Vector, never a text glyph. `&#10230;` and `&#11015;` were used here and
+   break rule 7 twice over: they cannot be weighted to match the book, and
+   they resolve through a fallback font, so on a machine carrying only the
+   book's two declared fonts — which is what the install instructions ask
+   for — they render as empty boxes. */
+.arrowrow { display: flex; align-items: center; gap: 2.5mm; }
+.farrow   { flex: 0 0 auto; width: 12mm; height: 5mm; align-self: center; }
+/* Sized to the glyphs these replaced (~4mm of line box), not to the shape's
+   natural proportions — a taller arrow pushed three pages under the footer. */
+.farrow.down { display: block; width: 3.4mm; height: 5.4mm; margin: 1mm auto; }
+.farrow path    { stroke: var(--rule); stroke-width: 2.4; fill: none; }
+.farrow polygon { fill: var(--rule); }
+
+/* ---------------- tables ---------------- */
+table.calc { width: 100%; border-collapse: collapse; background: var(--write); }
+table.calc th, table.calc td {
+  border: 1.1px solid #333; text-align: center;
+  font-size: 9.4pt; padding: 1.5mm 1mm; height: 8.4mm;
+}
+table.calc th { background: #e6e6e4; font-weight: 700; }
+table.calc td.tot { font-weight: 700; background: var(--tint); }
+
+/* ---------------- key legend (calculator keys etc.) ---------------- */
+.keygrid { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4mm 5mm; }
+.keyitem { display: flex; align-items: center; gap: 3mm; }
+.keyitem .k {
+  border: 1.5px solid var(--rule); background: var(--rule); color: #fff;
+  font-weight: 700; font-size: 10pt; width: 15mm; text-align: center;
+  padding: 1.2mm 0; border-radius: 1.5px;
+}
+.keyitem .v { font-size: 9.4pt; font-weight: 600; }
+
+/* ---------------- step / crux strips ---------------- */
+.steps { display: flex; gap: 2.6mm; align-items: stretch; }
+.step  { flex: 1; border: 1.3px solid var(--rule); background: var(--tint);
+         padding: 0 0 2.5mm 0; display: flex; flex-direction: column; }
+.step .h {
+  background: var(--rule); color: #fff; font-size: 8pt; font-weight: 700;
+  text-align: center; padding: 1.2mm 0; margin-bottom: 2mm; letter-spacing: .5px;
+}
+.step .t { font-size: 8.6pt; line-height: 1.4; padding: 0 2.4mm; }
+
+/* ---------------- illegible source marker ----------------
+   Used when the scan cannot be read with confidence. Never guess
+   content — mark it and report it to the user instead. */
+.illegible {
+  border: 1.2px dashed #999; background: repeating-linear-gradient(
+    45deg, #fafafa, #fafafa 3px, #efefef 3px, #efefef 6px);
+  color: #666; font-size: 8pt; font-style: italic;
+  padding: 1.5mm 2mm; text-align: center;
+}

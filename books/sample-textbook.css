@@ -1,0 +1,16 @@
+/* GENERATED from books/sample-textbook.json — do not edit by hand.
+   Regenerate with: python ca-book-digitizer/scripts/newbook.py --regen sample-textbook
+
+   Sample Textbook — A. N. Author
+   Trim 204 x 277 mm. Everything else lives in
+   ca-book-digitizer/assets/template.css, which is shared by every book. */
+:root {
+  --trim-w: 204mm;
+  --trim-h: 277mm;
+  --pad-top: 8mm;
+  --pad-side: 9mm;
+  --foot-band: 16mm;
+  --font-body: "Carlito", DejaVu Sans, sans-serif;
+  --font-math: "LM Roman 10", DejaVu Serif, serif;
+}
+@page { size: var(--trim-w) var(--trim-h); margin: 0; }
